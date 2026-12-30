@@ -19,7 +19,10 @@
 ###############################################################################
 
 import time
+from datetime import timedelta
 from logging import info
+
+from odoo import fields
 
 from .test_attendance_common import TestAttendanceCommon
 
@@ -71,9 +74,19 @@ class TestAttendanceSheet(TestAttendanceCommon):
                 'course_id': course.id,
                 'batch_id': batch.id,
             })
+        # Demo sheets already cover today-31 through today for this
+        # register. A sheet with no session shares that slot, so pick
+        # a free date instead of the first of the month.
+        attendance_date = fields.Date.today() + timedelta(days=40)
+        while self.env['op.attendance.sheet'].search_count([
+            ('register_id', '=', register.id),
+            ('attendance_date', '=', attendance_date),
+            ('session_id', '=', False),
+        ]):
+            attendance_date += timedelta(days=1)
         sheet = self.op_attendance_sheet.create({
             'name': 'AS',
-            'attendance_date': time.strftime('%Y-%m-01'),
+            'attendance_date': attendance_date,
             'register_id': register.id,
         })
         # info('  Details Of Attendance Sheet:.....')
