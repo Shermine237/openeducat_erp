@@ -22,6 +22,7 @@ import datetime
 
 from odoo import fields
 from odoo.tests import tagged, HttpCase, new_test_user
+from odoo.tools import mute_logger
 
 ROUTE = '/openeducat-attendance/take-attendance'
 PASSWORD = 'attendance-route-pw-1'
@@ -119,6 +120,7 @@ class TestTakeAttendanceRoute(HttpCase):
         self.assertDenied(reply)
         self.assertFalse(self._lines())
 
+    @mute_logger('odoo.http')
     def test_portal_user_cannot_take_attendance(self):
         """A student login creates no attendance lines."""
         self.authenticate(self.portal_user.login, PASSWORD)
@@ -147,6 +149,7 @@ class TestTakeAttendanceRoute(HttpCase):
         self.assertNotIn('error', reply)
         self.assertEqual(len(self._lines()), 2)
 
+    @mute_logger('odoo.http')
     def test_staff_unknown_sheet_is_rejected(self):
         """An id that matches no sheet gives an error and no lines."""
         self.authenticate(self.staff_user.login, PASSWORD)
@@ -159,6 +162,7 @@ class TestTakeAttendanceRoute(HttpCase):
         self.assertEqual(
             self.env['op.attendance.line'].search_count([]), before)
 
+    @mute_logger('odoo.http')
     def test_staff_invalid_sheet_value_is_rejected(self):
         """A value that is not a number gives an error and no lines."""
         self.authenticate(self.staff_user.login, PASSWORD)

@@ -138,16 +138,25 @@ class TestAttendanceSheet(TestAttendanceRobustCommon):
         self.assertEqual(sheet.state, 'cancel')
 
     def test_03_sheet_uniqueness(self):
-        """Sheet must be unique per Register/Date/Session"""
+        """Sheet must be unique per Register/Date/Session.
+
+        A missing session is still the same slot: two sheets for one
+        register on one day must not both be stored.
+        """
         from psycopg2 import IntegrityError
+
+        from odoo.exceptions import ValidationError
         from odoo.tools import mute_logger
-        
+
         today = fields.Date.today()
         self.Sheet.create({'register_id': self.reg.id, 'attendance_date': today})
-        
+
         with self.cr.savepoint(), mute_logger('odoo.sql_db'):
-            with self.assertRaises(IntegrityError):
-                self.Sheet.create({'register_id': self.reg.id, 'attendance_date': today})
+            with self.assertRaises((ValidationError, IntegrityError)):
+                self.Sheet.create({
+                    'register_id': self.reg.id,
+                    'attendance_date': today,
+                })
 
 
 class TestAttendanceLine(TestAttendanceRobustCommon):

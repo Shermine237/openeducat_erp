@@ -45,11 +45,12 @@ class TestOnchangeBatchPopulate(SessionFixtureCase):
             self.skipTest("No demo students")
         session.student_ids = [(6, 0, self.students.ids)]
         self.assertTrue(session.student_ids)
-        # Now simulate the onchange by unsetting batch and re-running.
-        with Form(session) as form:
-            form.batch_id = self.env['op.batch']
-            # After onchange, student_ids should be empty.
-            self.assertFalse(
-                form.student_ids,
-                "Clearing batch should clear student_ids",
-            )
+        # batch_id is required on the form, so saving an empty value is
+        # rejected. The onchange itself still clears the students; check
+        # that before the form is saved.
+        form = Form(session)
+        form.batch_id = self.env['op.batch']
+        self.assertFalse(
+            form.student_ids,
+            "Clearing batch should clear student_ids",
+        )

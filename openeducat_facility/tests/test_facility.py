@@ -76,7 +76,7 @@ class TestFacilityLineModel(TestFacilityCommon):
     def setUp(self):
         super(TestFacilityLineModel, self).setUp()
         self.test_facility = self.op_facility.create({
-            'name': 'Test Facility Suite',
+            'name': 'Test Facility',
             'code': 'TFS01',
         })
 

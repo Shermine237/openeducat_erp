@@ -71,7 +71,7 @@ class OpAttendanceSheet(models.Model):
         self.state = 'cancel'
 
     _unique_register_sheet = models.Constraint(
-        'unique(register_id,session_id,attendance_date)',
+        'UNIQUE NULLS NOT DISTINCT (register_id, session_id, attendance_date)',
         'Sheet must be unique per Register/Session')
 
     @api.model_create_multi

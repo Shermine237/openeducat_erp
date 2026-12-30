@@ -6,10 +6,10 @@ Regression guards:
 3. Idempotent — running twice doesn't duplicate rows.
 """
 
-from datetime import datetime
 from importlib import util
 from pathlib import Path
 
+from odoo.modules.module import get_module_path
 from odoo.tests import common
 
 
@@ -19,12 +19,12 @@ class TestMigrationBackfill(common.TransactionCase):
         super().setUp()
         # Dynamically import the migration module — it lives outside
         # the Python addon path so a normal `import` won't find it.
-        migration_path = Path(
-            '/home/rohit/19.0/addons/openeducat_erp/'
-            'openeducat_timetable/migrations/19.0.1.1.0/post-migrate.py'
-        )
+        root = Path(get_module_path('openeducat_timetable'))
+        matches = sorted(root.glob('migrations/*/post-migrate.py'))
+        if not matches:
+            self.skipTest('No post-migrate.py in this branch')
         spec = util.spec_from_file_location(
-            'op_timetable_migration', migration_path,
+            'op_timetable_migration', matches[-1],
         )
         self.migration_module = util.module_from_spec(spec)
         spec.loader.exec_module(self.migration_module)
@@ -71,7 +71,10 @@ class TestMigrationBackfill(common.TransactionCase):
 
     def test_backfill_skips_batchless_sessions(self):
         # Regression guard: sessions with no batch_id must NOT be
-        # touched — nothing to source from.
+        # touched — nothing to source from. This edition requires
+        # batch_id, so that row cannot be stored.
+        if self.env['op.session']._fields['batch_id'].required:
+            self.skipTest('batch_id is required; batch-less rows cannot exist')
         session = self._make_session()
         session.write({'batch_id': False})
         session.student_ids = [(5, 0, 0)]

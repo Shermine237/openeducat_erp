@@ -52,8 +52,13 @@ class TestComputeBatchUsers(SessionFixtureCase):
         # completes on a multi-record set without raising and yields
         # non-empty results consistent with per-record execution.
         sessions = self.Session
-        for _ in range(3):
-            sessions |= self._make_session()
+        # Distinct hours: the faculty overlap constraint rejects several
+        # sessions that share the helper's default 10:00–11:00 slot.
+        for hour in (8, 10, 14):
+            sessions |= self._make_session(
+                start=datetime(2026, 8, 3, hour, 0),
+                end=datetime(2026, 8, 3, hour + 1, 0),
+            )
         # Force recompute on the whole set at once (batched code path).
         sessions._compute_batch_users()
         for s in sessions:

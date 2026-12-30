@@ -496,8 +496,9 @@ class OpSession(models.Model):
         )
 
     def get_subject(self):
-        return 'Lecture of ' + self.faculty_id.name + \
-               ' for ' + self.subject_id.name + ' is ' + self.state
+        faculty = self.faculty_id.name or ''
+        subject = self.subject_id.name or ''
+        return 'Lecture of %s for %s is %s' % (faculty, subject, self.state or '')
 
     # Fields whose change is worth emailing followers about — schedule
     # facts they'd want to know changed. Everything else (color tag,
