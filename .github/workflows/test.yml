@@ -75,6 +75,14 @@ jobs:
 
       - name: Run OpenEduCat tests
         run: |
+          set -euo pipefail
+          # Odoo 18 loads demo data by default. Odoo 19 and 20 do not,
+          # unless --with-demo is passed. The module tests expect those records.
+          ref="${{ github.base_ref || github.ref_name }}"
+          demo_args=()
+          case "$ref" in
+            19.*|20.*) demo_args=(--with-demo) ;;
+          esac
           python odoo/odoo-bin \
             --addons-path=odoo/addons,. \
             --db_host=127.0.0.1 \
@@ -83,6 +91,7 @@ jobs:
             --db_password=odoo \
             -d ci_openeducat \
             -i ${{ steps.mods.outputs.odoo_modules }} \
+            "${demo_args[@]}" \
             --test-enable \
             --test-tags=${{ steps.mods.outputs.test_tags }} \
             --stop-after-init \
