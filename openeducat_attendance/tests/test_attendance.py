@@ -44,12 +44,37 @@ class TestAttendanceSheet(TestAttendanceCommon):
         super(TestAttendanceSheet, self).setUp()
 
     def test_case_attendance_sheet(self):
+        register = self.env.ref(
+            'openeducat_attendance.op_attendance_register_1',
+            raise_if_not_found=False,
+        )
+        if not register:
+            course = self.env['op.course'].search([], limit=1)
+            if not course:
+                course = self.env['op.course'].create({
+                    'name': 'Attendance Course',
+                    'code': 'ATT-C1',
+                })
+            batch = self.env['op.batch'].search(
+                [('course_id', '=', course.id)], limit=1)
+            if not batch:
+                batch = self.env['op.batch'].create({
+                    'name': 'Attendance Batch',
+                    'code': 'ATT-B1',
+                    'course_id': course.id,
+                    'start_date': time.strftime('%Y-01-01'),
+                    'end_date': time.strftime('%Y-12-31'),
+                })
+            register = self.env['op.attendance.register'].create({
+                'name': 'AS Register',
+                'code': 'AS-REG-1',
+                'course_id': course.id,
+                'batch_id': batch.id,
+            })
         sheet = self.op_attendance_sheet.create({
             'name': 'AS',
             'attendance_date': time.strftime('%Y-%m-01'),
-            'register_id':
-                self.env.ref('openeducat_attendance.'
-                             'op_attendance_register_1').id
+            'register_id': register.id,
         })
         # info('  Details Of Attendance Sheet:.....')
         for record in sheet:
